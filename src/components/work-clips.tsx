@@ -23,7 +23,7 @@ function Showcase({ moving }: { moving: boolean }) {
   const poster = `/media/${showcase.id}.jpg`;
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
-      <div className="showcase col-span-3 mb-2 max-[600px]:mb-1">
+      <div className="showcase col-span-3">
         <DialogTrigger
           className="showcase-trigger group relative block aspect-video w-full overflow-hidden rounded-[9px] bg-[#131313] shadow-[0_0_0_1px_#0000000c,0_3px_6px_#00000006] max-[600px]:rounded-[7px]"
           aria-label={`Watch ${showcase.subtitle}`}
@@ -32,25 +32,27 @@ function Showcase({ moving }: { moving: boolean }) {
             className="pointer-events-none size-full object-cover transition-transform duration-350 ease-[cubic-bezier(0.2,0.8,0.2,1)] pointer-fine:group-hover:scale-[1.02]"
             src={poster}
             alt=""
-            width={1600}
-            height={900}
+            width={1920}
+            height={1080}
             decoding="async"
           />
           <span className="showcase-play absolute top-1/2 left-1/2 flex size-11 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-[#ffffff1f] bg-[#ffffff26] text-white backdrop-blur-md transition-[scale,background-color] duration-180 ease-[ease] group-focus-visible:scale-110 pointer-fine:group-hover:scale-110 pointer-fine:group-hover:bg-[#ffffff38] max-[600px]:size-9">
             <Play className="translate-x-px fill-current" size={15} />
           </span>
-          <span className="absolute right-2 bottom-2 rounded-[5px] border border-[#ffffff12] bg-[#0000004d] px-1.5 py-0.5 text-[10px] font-medium tabular-nums text-white backdrop-blur-sm max-[600px]:right-[5px] max-[600px]:bottom-[5px]">
-            {showcase.duration}
+          <span className="pointer-events-none absolute inset-x-0 bottom-0 flex items-end justify-between gap-3 bg-linear-to-t from-[#000000a6] to-transparent px-3 pt-10 pb-2.5 text-left text-white max-[600px]:px-2 max-[600px]:pt-8 max-[600px]:pb-1.5">
+            <span className="leading-[1.55]">
+              <span className="block text-[11px] font-medium tracking-[-0.25px]">
+                {showcase.subtitle}
+              </span>
+              <span className="block text-[11px] text-[#ffffffb3]">
+                Full walkthrough · Sound on
+              </span>
+            </span>
+            <span className="rounded-[5px] border border-[#ffffff12] bg-[#0000004d] px-1.5 py-0.5 text-[10px] font-medium tabular-nums backdrop-blur-sm">
+              {showcase.duration}
+            </span>
           </span>
         </DialogTrigger>
-        <div className="clip-caption mt-3 leading-[1.55] max-[600px]:mt-2">
-          <p className="text-[11px] leading-[inherit] font-medium tracking-[-0.25px]">
-            {showcase.title}
-          </p>
-          <span className="text-[11px] text-muted-foreground">
-            {showcase.subtitle} · {showcase.duration} · Sound on
-          </span>
-        </div>
       </div>
       <DialogContent className="clip-dialog max-h-[calc(100dvh-32px)] w-[min(960px,calc(100vw-32px))] max-w-[min(960px,calc(100vw-32px))] sm:max-w-[min(960px,calc(100vw-32px))] gap-[18px] overflow-y-auto p-6 [&_[data-slot=dialog-close]]:size-11">
         <DialogHeader className="pr-6">
@@ -224,7 +226,7 @@ export function WorkClips() {
             A few things in motion
           </h2>
           <p className="craft-note mt-[3px] text-[12px] text-muted-foreground max-[600px]:leading-[1.8]">
-            A tour of my MITO work, plus a few small details.{" "}
+            A walkthrough of my MITO work, plus a few details.{" "}
             <span className="craft-note-click inline max-[600px]:block">
               Click for a closer look.
             </span>
