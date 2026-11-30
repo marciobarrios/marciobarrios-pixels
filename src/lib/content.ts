@@ -76,7 +76,7 @@ export const showcase = {
   subtitle: "MITO showcase",
   duration: "1:37",
   description:
-    "A walkthrough of the features, interactions, and small details I designed/built for MITO’s infinite canvas.",
+    "A selection of the features, interactions, and small details I designed/built for MITO’s infinite canvas.",
 } as const;
 
 export const clips = [
