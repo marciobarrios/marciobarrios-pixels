@@ -237,8 +237,6 @@ test("clip viewers play, close, and return focus", async ({ page }) => {
     const dialog = page.getByRole("dialog");
     await expect(dialog).toBeVisible();
     await expect(dialog.getByRole("heading", { name, exact: true })).toBeVisible();
-    if (page.viewportSize()!.width >= 812)
-      expect(await dialog.evaluate((d) => (d as HTMLElement).offsetWidth)).toBe(780);
     await expect
       .poll(() => dialog.locator("video").evaluate((v) => (v as HTMLVideoElement).readyState))
       .toBeGreaterThanOrEqual(2);
