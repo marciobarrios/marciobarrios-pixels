@@ -137,3 +137,8 @@
     transition-duration: 0.01ms !important;
   }
 }
+
+/* Safari ignores controlsList, so hide its fullscreen button directly. */
+.expanded-video::-webkit-media-controls-fullscreen-button {
+  display: none;
+}

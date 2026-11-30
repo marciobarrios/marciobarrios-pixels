@@ -77,6 +77,8 @@ function Showcase({ moving }: { moving: boolean }) {
           <video
             className="expanded-video aspect-video max-h-[70dvh] w-full rounded-[6px] bg-[#131313]"
             controls
+            controlsList="nofullscreen"
+            disablePictureInPicture
             playsInline
             preload="metadata"
             autoPlay={moving}
@@ -180,6 +182,8 @@ function Clip({ clip, moving }: { clip: (typeof clips)[number]; moving: boolean 
           <video
             className="expanded-video max-h-[64dvh] w-full rounded-[6px] bg-[#131313]"
             controls
+            controlsList="nofullscreen"
+            disablePictureInPicture
             muted
             playsInline
             preload="metadata"

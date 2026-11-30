@@ -260,6 +260,7 @@ test("showcase opens a lightbox with sound and controls", async ({ page }) => {
   await expect(dialog.getByRole("heading", { name: "MITO showcase", exact: true })).toBeVisible();
   const video = dialog.locator("video");
   await expect(video).toHaveAttribute("controls", "");
+  await expect(video).toHaveAttribute("controlslist", "nofullscreen");
   expect(await video.evaluate((v) => (v as HTMLVideoElement).muted)).toBe(false);
   await expect
     .poll(() => video.evaluate((v) => (v as HTMLVideoElement).readyState))
