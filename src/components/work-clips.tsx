@@ -155,7 +155,7 @@ function Clip({ clip, moving }: { clip: (typeof clips)[number]; moving: boolean 
           </span>
         </div>
       </div>
-      <DialogContent className="clip-dialog max-h-[calc(100dvh-32px)] w-[min(780px,calc(100vw-32px))] max-w-[min(780px,calc(100vw-32px))] gap-[18px] overflow-y-auto p-6 [&_[data-slot=dialog-close]]:size-11">
+      <DialogContent className="clip-dialog max-h-[calc(100dvh-32px)] w-[min(780px,calc(100vw-32px))] max-w-[min(780px,calc(100vw-32px))] sm:max-w-[min(780px,calc(100vw-32px))] gap-[18px] overflow-y-auto p-6 [&_[data-slot=dialog-close]]:size-11">
         <DialogHeader className="pr-6">
           <DialogTitle className="text-[14px]">{clip.subtitle}</DialogTitle>
           <DialogDescription className="text-[11px] leading-[1.8]">
