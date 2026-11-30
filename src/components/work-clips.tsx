@@ -44,9 +44,7 @@ function Showcase({ moving }: { moving: boolean }) {
               <span className="block text-[11px] font-medium tracking-[-0.25px]">
                 {showcase.subtitle}
               </span>
-              <span className="block text-[11px] text-[#ffffffb3]">
-                Full walkthrough · Sound on
-              </span>
+              <span className="block text-[11px] text-[#ffffffb3]">Walkthrough · Sound on</span>
             </span>
             <span className="rounded-[5px] border border-[#ffffff12] bg-[#0000004d] px-1.5 py-0.5 text-[10px] font-medium tabular-nums backdrop-blur-sm">
               {showcase.duration}
@@ -230,7 +228,7 @@ export function WorkClips() {
             A few things in motion
           </h2>
           <p className="craft-note mt-[3px] text-[12px] text-muted-foreground max-[600px]:leading-[1.8]">
-            A walkthrough of my MITO work, plus a few details.{" "}
+            A walkthrough of some of my MITO work, plus a few details.{" "}
             <span className="craft-note-click inline max-[600px]:block">
               Click for a closer look.
             </span>
