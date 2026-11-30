@@ -252,6 +252,23 @@ test("clip viewers play, close, and return focus", async ({ page }) => {
   await expect(page.getByRole("dialog")).not.toBeVisible();
 });
 
+test("showcase opens a lightbox with sound and controls", async ({ page }) => {
+  await page.goto("/");
+  const trigger = page.getByRole("button", { name: "Watch MITO showcase", exact: true });
+  await trigger.click();
+  const dialog = page.getByRole("dialog");
+  await expect(dialog.getByRole("heading", { name: "MITO showcase", exact: true })).toBeVisible();
+  const video = dialog.locator("video");
+  await expect(video).toHaveAttribute("controls", "");
+  expect(await video.evaluate((v) => (v as HTMLVideoElement).muted)).toBe(false);
+  await expect
+    .poll(() => video.evaluate((v) => (v as HTMLVideoElement).readyState))
+    .toBeGreaterThanOrEqual(1);
+  await page.keyboard.press("Escape");
+  await expect(dialog).not.toBeVisible();
+  await expect(trigger).toBeFocused();
+});
+
 test("keyboard controls expand work and move pixels without shifting the page", async ({
   page,
 }) => {
