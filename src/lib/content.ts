@@ -71,6 +71,14 @@ export const projects = [
   },
 ] as const;
 
+export const showcase = {
+  id: "mito-showcase",
+  subtitle: "MITO showcase",
+  duration: "1:43",
+  description:
+    "A selection of the features, interactions, and small details I designed/built for MITO’s infinite canvas.",
+} as const;
+
 export const clips = [
   {
     id: "image-generation-loading",

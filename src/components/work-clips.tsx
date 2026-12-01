@@ -10,7 +10,90 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
-import { clips } from "@/lib/content";
+import { clips, showcase } from "@/lib/content";
+
+function Showcase({ moving }: { moving: boolean }) {
+  const [open, setOpen] = useState(false);
+  const [failed, setFailed] = useState(false);
+  function handleOpenChange(nextOpen: boolean) {
+    if (nextOpen !== open) play(nextOpen ? "bloom" : "droplet");
+    setOpen(nextOpen);
+  }
+  const src = `/media/${showcase.id}.mp4`;
+  const poster = `/media/${showcase.id}.jpg`;
+  return (
+    <Dialog open={open} onOpenChange={handleOpenChange}>
+      <div className="showcase col-span-3">
+        <DialogTrigger
+          className="showcase-trigger group relative block aspect-video w-full overflow-hidden rounded-[9px] bg-[#131313] shadow-[0_0_0_1px_#0000000c,0_3px_6px_#00000006] max-[600px]:rounded-[7px]"
+          aria-label={`Watch ${showcase.subtitle}`}
+        >
+          <img
+            className="pointer-events-none size-full object-cover transition-transform duration-350 ease-[cubic-bezier(0.2,0.8,0.2,1)] pointer-fine:group-hover:scale-[1.02]"
+            src={poster}
+            alt=""
+            width={1920}
+            height={1080}
+            decoding="async"
+          />
+          <span className="showcase-play absolute top-1/2 left-1/2 flex size-11 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-[#ffffff1f] bg-[#ffffff26] text-white backdrop-blur-md transition-[scale,background-color] duration-180 ease-[ease] group-focus-visible:scale-110 pointer-fine:group-hover:scale-110 pointer-fine:group-hover:bg-[#ffffff38] max-[600px]:size-9">
+            <Play className="translate-x-px fill-current" size={15} />
+          </span>
+          <span className="pointer-events-none absolute inset-x-0 bottom-0 flex items-end justify-between gap-3 bg-linear-to-t from-[#000000a6] to-transparent px-3 pt-10 pb-2.5 text-left text-white max-[600px]:px-2 max-[600px]:pt-8 max-[600px]:pb-1.5">
+            <span className="leading-[1.55]">
+              <span className="block text-[11px] font-medium tracking-[-0.25px]">
+                {showcase.subtitle}
+              </span>
+              <span className="block text-[11px] text-[#ffffffb3]">Walkthrough · Sound on</span>
+            </span>
+            <span className="rounded-[5px] border border-[#ffffff12] bg-[#0000004d] px-1.5 py-0.5 text-[10px] font-medium tabular-nums backdrop-blur-sm">
+              {showcase.duration}
+            </span>
+          </span>
+        </DialogTrigger>
+      </div>
+      <DialogContent className="clip-dialog max-h-[calc(100dvh-32px)] w-[min(960px,calc(100vw-32px))] max-w-[min(960px,calc(100vw-32px))] sm:max-w-[min(960px,calc(100vw-32px))] gap-[18px] overflow-y-auto p-6 [&_[data-slot=dialog-close]]:size-11">
+        <DialogHeader className="pr-6">
+          <DialogTitle className="text-[14px]">{showcase.subtitle}</DialogTitle>
+          <DialogDescription className="text-[11px] leading-[1.8]">
+            {showcase.description}
+          </DialogDescription>
+        </DialogHeader>
+        {failed ? (
+          <p>
+            Preview unavailable.{" "}
+            <a
+              className="text-link underline underline-offset-4"
+              href={src}
+              data-cuelume-hover="tick"
+            >
+              Open the video
+            </a>
+            .
+          </p>
+        ) : (
+          <video
+            className="expanded-video aspect-video max-h-[70dvh] w-full rounded-[6px] bg-[#131313]"
+            controls
+            controlsList="nofullscreen"
+            disablePictureInPicture
+            playsInline
+            preload="metadata"
+            autoPlay={moving}
+            poster={poster}
+            src={src}
+            onError={() => setFailed(true)}
+          >
+            <track kind="captions" src={`/media/${showcase.id}.vtt`} srcLang="en" label="English" />
+          </video>
+        )}
+        <p className="dialog-credit text-[11px] text-muted-foreground">
+          Product engineering at MITO AI · 2026
+        </p>
+      </DialogContent>
+    </Dialog>
+  );
+}
 
 function Clip({ clip, moving }: { clip: (typeof clips)[number]; moving: boolean }) {
   const videoRef = useRef<HTMLVideoElement>(null);
@@ -97,6 +180,8 @@ function Clip({ clip, moving }: { clip: (typeof clips)[number]; moving: boolean 
           <video
             className="expanded-video max-h-[64dvh] w-full rounded-[6px] bg-[#131313]"
             controls
+            controlsList="nofullscreen"
+            disablePictureInPicture
             muted
             playsInline
             preload="metadata"
@@ -143,7 +228,7 @@ export function WorkClips() {
             A few things in motion
           </h2>
           <p className="craft-note mt-[3px] text-[12px] text-muted-foreground max-[600px]:leading-[1.8]">
-            Small details from the MITO canvas.{" "}
+            A walkthrough of some of my MITO work, plus a few details.{" "}
             <span className="craft-note-click inline max-[600px]:block">
               Click for a closer look.
             </span>
@@ -163,6 +248,7 @@ export function WorkClips() {
         </button>
       </div>
       <div className="clip-grid grid grid-cols-3 gap-3 max-[600px]:gap-2">
+        <Showcase moving={moving} />
         {clips.map((clip) => (
           <Clip key={clip.id} clip={clip} moving={moving} />
         ))}
