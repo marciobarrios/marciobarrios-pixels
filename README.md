@@ -4,7 +4,7 @@ I'm a design engineer based in Barcelona. This is my portfolio: a single page wi
 
 ## Run locally
 
-You'll need Node **24** and pnpm **11.1.2**. If you use fnm, run `fnm use` to pick up the version in `.node-version`.
+You'll need Node **24** and pnpm **12.28.0**. If you use fnm, run `fnm use` to pick up the version in `.node-version`.
 
 ```sh
 pnpm install
