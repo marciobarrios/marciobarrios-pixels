@@ -1,11 +1,67 @@
-export const projects = [
+/** Projects with a film or a still, shown in the carousel. `seconds` marks the ones with a film. */
+export const featured = [
   {
+    id: "ombra",
+    name: "Ombra",
+    href: "https://www.useombra.dev/",
+    icon: "ombra.svg",
+    description: "A lightbox whose code you own. It opens this carousel, too.",
+    alt: "Ombra, photos opening from crooked tiles",
+    caption: "Ombra. Every photo flies from its own tile, and you can change your mind midway.",
+    seconds: 27.7,
+  },
+  {
+    id: "xarrup",
+    name: "Xarrup",
+    href: "https://xarrup.app/",
+    icon: "xarrup.svg",
+    description: "A passport for Barcelona’s speciality coffee.",
+    alt: "Xarrup, coffee cards printed like passport pages",
+    caption: "Xarrup. Coffee cards with the guilloches, stamps, and foil of a real passport.",
+    seconds: 39.4,
+  },
+  {
+    id: "arreu",
+    name: "Arreu",
+    href: "https://arreu.app/",
+    icon: "arreu.svg",
+    description: "Mark where you’ve been on a globe engraved like a banknote.",
+    alt: "Arreu, a line-engraved globe with 18 visited countries in color",
+    caption: "Arreu. Zoom in: the sea and the land are drawn with the same wavy lines.",
+  },
+  {
+    id: "cara-b",
+    name: "Cara B",
+    href: "https://carab.marciobarrios.com/",
+    icon: "cara-b.svg",
+    description: "A family game: hear a song, then place it on your timeline.",
+    alt: "Cara B, a record player with a spinning vinyl",
+    caption: "Cara B. A record that takes its time to spin up, and to stop. Sound on.",
+    seconds: 33.6,
+  },
+  {
+    id: "punxada",
+    name: "Punxada",
+    href: "https://punxada.vercel.app/",
+    icon: "punxada.svg",
+    description: "The vaccines to ask about before a trip, from official sources.",
+    alt: "Punxada, vaccine recommendations stamped onto a yellow card",
+    caption: "Punxada. Recommendations land like ink stamps on a vaccination card.",
+    seconds: 25.3,
+  },
+  {
+    id: "padelaso",
     name: "Padelaso",
     href: "https://www.padelaso.com/",
     icon: "padelaso.svg",
     description: "Padel matches, friendly rivalries, and the stats to settle them.",
-    category: "Sport",
+    alt: "Padelaso, a player card tilting under a finger",
+    caption: "Padelaso. A card with some weight to it, and a mascot that gets dizzy.",
+    seconds: 29,
   },
+] as const;
+
+export const projects = [
   {
     name: "Endevina’m",
     href: "https://www.endevinam.com/",

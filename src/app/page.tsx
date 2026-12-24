@@ -2,6 +2,7 @@ import { ArrowUpRight, ChevronDown, MapPin, ArrowUp } from "lucide-react";
 import { PixelPortrait } from "@/components/pixel-portrait";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { ExternalLink, Favicon } from "@/components/external-link";
+import { ProjectCarousel } from "@/components/project-carousel";
 import { WorkClips } from "@/components/work-clips";
 import { PixelPlayground } from "@/components/pixel-playground";
 import { RotatingTagline } from "@/components/rotating-tagline";
@@ -185,13 +186,8 @@ export default function Home() {
             className="projects-section mt-14 max-[600px]:mt-[42px]"
             aria-labelledby="projects-title"
           >
-            <div className="section-header mb-[17px] flex min-h-6 items-center justify-between">
-              <h2 id="projects-title" className="text-[12px] font-[550] tracking-[-0.25px]">
-                Side projects
-              </h2>
-              <span className="text-[11px] text-muted-foreground">Curiosity, shipped</span>
-            </div>
-            <div className="project-list flex flex-col gap-0">
+            <ProjectCarousel />
+            <div className="project-list mt-[21px] flex flex-col gap-0">
               {projects.map((project) => (
                 <a
                   key={project.name}

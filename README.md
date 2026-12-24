@@ -25,10 +25,15 @@ Open [localhost:3000](http://localhost:3000). No environment variables or databa
 ## Edit the page
 
 - `src/app/page.tsx`: introduction, social links, career history, and footer.
-- `src/lib/content.ts`: project descriptions, links, and MITO video clips.
+- `src/lib/content.ts`: featured projects, the project list, and MITO video clips.
 - `src/app/globals.css`: global color tokens, base behavior, and animation keyframes. Component
   layout, typography, states, and responsive styles live in Tailwind utilities beside the markup.
-- `public/media`: portrait, MITO recordings, and video posters.
+- `src/components/project-carousel.tsx`: the featured projects and their lightbox.
+- `src/components/ombra`: [Ombra](https://www.useombra.dev), installed from its shadcn registry. The
+  changes made for this site are listed at the top of `ombra-gallery.tsx`.
+- `public/media`: portrait, MITO recordings, project films, and posters. A featured project uses
+  `project-<id>.mp4` (4:5) with `project-<id>-640.webp` and `project-<id>-1080.webp`. Leave out
+  `seconds` in `content.ts` for a project with only a still.
 - `public/icons`: project favicons.
 - `src/app/opengraph-image.tsx`: social sharing image, generated at build time.
 
@@ -36,10 +41,11 @@ Open [localhost:3000](http://localhost:3000). No environment variables or databa
 
 - Hover over the portrait to reveal it. Click or tap to keep it clear, then click again to bring back the pixels. A static pixelated portrait is visible from the first load and remains available without JavaScript or WebGL. Regenerate it after changing the source photo with `node scripts/portrait-poster.mjs`.
 - The MITO section starts collapsed. Open it to reveal its three silent video previews, which play while visible, with one button to pause them all. Open a preview to watch it with video controls and a text description.
+- Swipe the side projects carousel, or use its arrows. Open a tile to watch its film in the Ombra lightbox, then swipe or use the arrow keys to see the next one.
 - Toggle the checkbox near the footer to scatter and rebuild a pixel cursor.
 - Light and dark mode follow your system settings until you choose a theme. Your choice is saved in the browser.
 
-Animations respect your reduced motion setting. Video previews start as still posters when reduced motion is enabled, and you can choose to play them.
+Animations respect your reduced motion setting. Video previews start as still posters when reduced motion is enabled, and you can choose to play them. Project films wait for you to press play.
 
 ## Quality checks
 
