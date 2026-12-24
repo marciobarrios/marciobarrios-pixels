@@ -2,5 +2,15 @@
   "$schema": "./node_modules/oxlint/configuration_schema.json",
   "plugins": ["react", "typescript", "jsx-a11y"],
   "categories": { "correctness": "error" },
-  "ignorePatterns": [".next", "node_modules", "next-env.d.ts"]
+  "ignorePatterns": [".next", "node_modules", "next-env.d.ts"],
+  "overrides": [
+    {
+      "files": ["src/components/ombra/**"],
+      "rules": {
+        "react/exhaustive-deps": "off",
+        "react-hooks/exhaustive-deps": "off",
+        "jsx-a11y/prefer-tag-over-role": "off"
+      }
+    }
+  ]
 }
