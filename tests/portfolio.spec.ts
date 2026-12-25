@@ -35,7 +35,7 @@ test("content, media, and metadata load without runtime errors", async ({ page, 
     expect(response.status()).toBe(200);
     expect(response.headers()["content-type"]).toContain("video/mp4");
   }
-  for (const { id } of featured.filter((project) => "seconds" in project)) {
+  for (const { id } of featured) {
     const response = await request.head(`/media/project-${id}.mp4`);
     expect(response.status()).toBe(200);
     expect(response.headers()["content-type"]).toContain("video/mp4");
@@ -277,45 +277,46 @@ test("showcase opens a lightbox with sound and controls", async ({ page }) => {
   await expect(trigger).toBeFocused();
 });
 
-test("project carousel scrolls to its last project and back", async ({ page, isMobile }) => {
+test("projects in progress show all at once, in the order the lightbox steps", async ({
+  page,
+  isMobile,
+}) => {
   await page.goto("/");
-  const track = page.locator(".project-carousel");
-  const last = page.locator(".featured-project").last();
-  await track.scrollIntoViewIfNeeded();
-  await expect(last).not.toBeInViewport({ ratio: 0.9 });
-  const previous = page.getByRole("button", { name: "Previous projects", exact: true });
-  const next = page.getByRole("button", { name: "Next projects", exact: true });
+  const section = page.locator(".current-projects");
+  await expect(section.getByRole("heading", { level: 3 })).toHaveText(
+    featured.map(({ name }) => new RegExp(`^${name}`)),
+  );
+  const width = await section.evaluate((element) => element.getBoundingClientRect().width);
+  const column = await page
+    .locator(".projects-section")
+    .evaluate((element) => element.getBoundingClientRect().width);
   if (isMobile) {
-    // Touch screens swipe, so the arrows stay out of the way.
-    await expect(next).toBeHidden();
-    await track.evaluate((element) => element.scrollTo({ left: element.scrollWidth }));
-    await expect(last).toBeInViewport({ ratio: 0.9 });
+    expect(width).toBe(column);
     return;
   }
-  await expect(previous).toHaveAttribute("aria-disabled", "true");
-  await next.focus();
-  await expect(async () => {
-    await page.keyboard.press("Enter");
-    await expect(next).toHaveAttribute("aria-disabled", "true", { timeout: 1000 });
-  }).toPass();
-  await expect(next).toBeFocused();
-  await expect(last).toBeInViewport({ ratio: 0.9 });
-  await previous.click();
-  await expect(next).toHaveAttribute("aria-disabled", "false");
+  // Wider than the text column, and no taller than a laptop screen.
+  expect(width).toBeGreaterThan(column);
+  await page.setViewportSize({ width: 1440, height: 800 });
+  await page
+    .locator(".project-bento")
+    .evaluate((element) => element.scrollIntoView({ block: "center", behavior: "instant" }));
+  for (const tile of await page.locator(".featured-project").all()) {
+    await expect(tile).toBeInViewport({ ratio: 1 });
+  }
 });
 
 test("project lightbox plays, steps by keyboard, and closes onto the right tile", async ({
   page,
 }) => {
   await page.goto("/");
-  await page.getByRole("button", { name: /^Play video: Xarrup/ }).click();
+  await page.getByRole("button", { name: /^Play video: Arreu/ }).click();
   const dialog = page.getByRole("dialog");
   await expect(dialog).toBeVisible();
   const video = dialog.locator("[data-slot=ombra-slide]:not([inert]) video:not([inert])");
   await expect
     .poll(() => video.evaluate((element) => (element as HTMLVideoElement).currentTime))
     .toBeGreaterThan(0);
-  for (const name of ["Arreu", "Cara B", "Punxada"]) {
+  for (const name of ["Xarrup", "Cara B", "Padelaso"]) {
     await page.keyboard.press("ArrowRight");
     await expect(dialog.getByRole("heading", { name: new RegExp(`^${name}`) })).toBeAttached();
     // Stepping must not hand focus back to the page behind, which would end keyboard use.
@@ -325,7 +326,7 @@ test("project lightbox plays, steps by keyboard, and closes onto the right tile"
   }
   await page.keyboard.press("Escape");
   await expect(dialog).not.toBeVisible();
-  const tile = page.getByRole("button", { name: /^Play video: Punxada/ });
+  const tile = page.getByRole("button", { name: /^Play video: Padelaso/ });
   await expect(tile).toBeFocused();
   await expect(tile).toBeInViewport({ ratio: 0.9 });
 });
