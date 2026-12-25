@@ -26,8 +26,9 @@ export const featured = [
     href: "https://arreu.app/",
     icon: "arreu.svg",
     description: "Mark where you’ve been on a globe engraved like a banknote.",
-    alt: "Arreu, a line-engraved globe with 18 visited countries in color",
-    caption: "Arreu. Zoom in: the sea and the land are drawn with the same wavy lines.",
+    alt: "Arreu, a line-engraved globe with the visited countries in color",
+    caption: "Arreu. Tap a country and the ink spreads from your finger, across an engraved globe.",
+    seconds: 31.5,
   },
   {
     id: "cara-b",
