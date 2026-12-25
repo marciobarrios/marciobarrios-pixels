@@ -2,6 +2,8 @@
 @import "tw-animate-css";
 
 @custom-variant dark (&:is(.dark *));
+/* Screens with room to spare around the lightbox: not phones, in either orientation. */
+@custom-variant roomy (@media (min-width: 601px) and (min-height: 601px));
 
 :root {
   color-scheme: light;

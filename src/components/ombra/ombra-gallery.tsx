@@ -3,8 +3,10 @@
 // The default gallery: an optional recipe built only from Ombra's public parts. Copy it and
 // edit the JSX to move, replace or leave out any part.
 //
-// Edited for this site: labels say "project" instead of "photo", and videos wait for a press
-// when reduced motion is on. Reapply both after an upgrade.
+// Edited for this site: labels say "project" instead of "photo", videos wait for a press when
+// reduced motion is on, and larger screens leave more space around the video, the controls, and
+// the edges (the `roomy:` classes). The zoom buttons are gone, since videos do not zoom.
+// Reapply all four after an upgrade.
 
 import { cn } from "cn";
 import { createContext, useContext, useInsertionEffect, useLayoutEffect, useRef } from "react";
@@ -37,7 +39,7 @@ import { OmbraMedia, OmbraSlide, OmbraSlides } from "./ombra-slides";
 import { OmbraTrigger } from "./ombra-trigger";
 import type { OmbraTriggerProps } from "./ombra-trigger";
 import { OmbraVideo } from "./ombra-video";
-import { OmbraZoom, OmbraZoomIn, OmbraZoomOut, OmbraZoomReset } from "./ombra-zoom";
+import { OmbraZoom } from "./ombra-zoom";
 import { useReducedMotion } from "./use-reduced-motion";
 import { useReducerWithBailout } from "./use-reducer-with-bailout";
 
@@ -308,21 +310,12 @@ function GalleryParts({
           <OmbraTitle className="sr-only">{active?.alt || active?.caption || "Photo"}</OmbraTitle>
           <div data-slot="ombra-sheet" className="flex min-h-0 min-w-0 flex-1 flex-col">
             <OmbraChrome>
-              <header className="flex touch-none flex-col gap-2 pt-[max(0.75rem,env(safe-area-inset-top))] pr-[max(0.75rem,env(safe-area-inset-right))] pl-[max(0.75rem,env(safe-area-inset-left))]">
-                <div className="flex items-start justify-between gap-3">
+              <header className="flex touch-none flex-col gap-2 pt-[max(0.75rem,env(safe-area-inset-top))] pr-[max(0.75rem,env(safe-area-inset-right))] pl-[max(0.75rem,env(safe-area-inset-left))] roomy:px-7 roomy:pt-6">
+                <div className="flex items-start justify-between gap-3 roomy:items-center">
                   <div className="flex min-w-0 flex-col items-start gap-2">
                     <OmbraCounter className="font-mono text-xs tracking-wide whitespace-nowrap text-(--ombra-ink)/80 tabular-nums" />
                   </div>
                   <div className="flex items-center gap-1">
-                    <OmbraZoomOut aria-label="Zoom out">
-                      <MinusIcon />
-                    </OmbraZoomOut>
-                    <OmbraZoomReset aria-label="Reset zoom">
-                      <ResetIcon />
-                    </OmbraZoomReset>
-                    <OmbraZoomIn aria-label="Zoom in">
-                      <PlusIcon />
-                    </OmbraZoomIn>
                     <OmbraClose aria-label="Close">
                       <CloseIcon />
                     </OmbraClose>
@@ -331,7 +324,7 @@ function GalleryParts({
               </header>
             </OmbraChrome>
 
-            <div className="relative min-h-0 min-w-0 flex-1">
+            <div className="relative min-h-0 min-w-0 flex-1 roomy:my-[clamp(1rem,4.5dvh,4rem)]">
               <OmbraSlides
                 aria-label="Projects"
                 announce={(itemId, position, count) =>
@@ -392,7 +385,7 @@ function GalleryParts({
                   );
                 }}
               </OmbraSlides>
-              <OmbraChrome className="pointer-events-none absolute inset-y-0 start-0 flex items-center ps-[max(0.5rem,env(safe-area-inset-left))] rtl:ps-[max(0.5rem,env(safe-area-inset-right))]">
+              <OmbraChrome className="pointer-events-none absolute inset-y-0 start-0 flex items-center ps-[max(0.5rem,env(safe-area-inset-left))] rtl:ps-[max(0.5rem,env(safe-area-inset-right))] roomy:ps-6">
                 <div data-slot="ombra-nav" className="flex">
                   <OmbraPrevious
                     aria-label="Previous project"
@@ -402,7 +395,7 @@ function GalleryParts({
                   </OmbraPrevious>
                 </div>
               </OmbraChrome>
-              <OmbraChrome className="pointer-events-none absolute inset-y-0 end-0 flex items-center pe-[max(0.5rem,env(safe-area-inset-right))] rtl:pe-[max(0.5rem,env(safe-area-inset-left))]">
+              <OmbraChrome className="pointer-events-none absolute inset-y-0 end-0 flex items-center pe-[max(0.5rem,env(safe-area-inset-right))] rtl:pe-[max(0.5rem,env(safe-area-inset-left))] roomy:pe-6">
                 <div data-slot="ombra-nav" className="flex">
                   <OmbraNext
                     aria-label="Next project"
@@ -415,8 +408,8 @@ function GalleryParts({
             </div>
 
             <OmbraChrome>
-              <footer className="pr-[max(1rem,env(safe-area-inset-right))] pb-[max(0.75rem,env(safe-area-inset-bottom))] pl-[max(1rem,env(safe-area-inset-left))]">
-                <OmbraCaption className="mb-3 [@media(max-height:30rem)]:mb-0">
+              <footer className="pr-[max(1rem,env(safe-area-inset-right))] pb-[max(0.75rem,env(safe-area-inset-bottom))] pl-[max(1rem,env(safe-area-inset-left))] roomy:pb-7">
+                <OmbraCaption className="mb-3 [@media(max-height:30rem)]:mb-0 roomy:mb-6">
                   {active?.caption}
                 </OmbraCaption>
                 {thumbnails && (
@@ -463,51 +456,6 @@ function Chevron({ direction }: { direction: "left" | "right" }) {
         strokeWidth="1.6"
         strokeLinecap="round"
         strokeLinejoin="round"
-      />
-    </svg>
-  );
-}
-
-function PlusIcon() {
-  return (
-    <svg viewBox="0 0 20 20" className="size-5" aria-hidden="true">
-      <path
-        d="M10 4 V16 M4 10 H16"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1.6"
-        strokeLinecap="round"
-      />
-    </svg>
-  );
-}
-
-function MinusIcon() {
-  return (
-    <svg viewBox="0 0 20 20" className="size-5" aria-hidden="true">
-      <path
-        d="M4 10 H16"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1.6"
-        strokeLinecap="round"
-      />
-    </svg>
-  );
-}
-
-function ResetIcon() {
-  return (
-    <svg viewBox="0 0 20 20" className="size-5" aria-hidden="true">
-      <rect
-        x="5"
-        y="5"
-        width="10"
-        height="10"
-        rx="1.5"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1.6"
       />
     </svg>
   );
