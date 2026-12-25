@@ -1,0 +1,434 @@
+"use client";
+
+import { mergeProps } from "@base-ui/react/merge-props";
+import { useRender } from "@base-ui/react/use-render";
+import { cn } from "cn";
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useDeferredValue,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+} from "react";
+import type { ReactNode, Ref } from "react";
+
+import { activeIndex } from "@useombra/core/gallery-state";
+import { keepFocusInDialog } from "@useombra/core/focus-return";
+import { createThumbnailStrip } from "@useombra/core/thumbnail-strip";
+import type { ThumbnailStrip } from "@useombra/core/thumbnail-strip";
+import { navigateTo, stepFrom } from "@useombra/core/viewer";
+import type { NavigationParts } from "@useombra/core/viewer";
+
+import { useOmbraRoot } from "./ombra-root";
+import type { OmbraRootContextValue } from "./ombra-root";
+import { useReducedMotion } from "./use-reduced-motion";
+import { useReducerWithBailout } from "./use-reducer-with-bailout";
+
+export type OmbraActionProps = useRender.ComponentProps<"button">;
+
+/** Where the viewer is navigating: the active item, and its position in the collection. */
+export type OmbraNavigationState = {
+  activeId: string | null;
+  /** Zero-based position of the active item, or -1 when there is none. */
+  index: number;
+  count: number;
+};
+
+export type OmbraCounterState = OmbraNavigationState & {
+  /** One-based position of the active item, or 0 when there is none. */
+  position: number;
+};
+
+export type OmbraCounterProps = Omit<
+  useRender.ComponentProps<"span", OmbraCounterState>,
+  "children"
+> & {
+  /**
+   * Formats the text from the position and count. Without it, the counter shows
+   * `position / count` in digits.
+   */
+  children?: (state: OmbraCounterState) => ReactNode;
+};
+
+export type OmbraThumbnailsState = { overflowing: boolean };
+
+export type OmbraThumbnailsProps = useRender.ComponentProps<"nav", OmbraThumbnailsState>;
+
+export type OmbraThumbnailState = { active: boolean };
+
+export type OmbraThumbnailProps = useRender.ComponentProps<"button", OmbraThumbnailState> & {
+  /** The item this thumbnail goes to. It matches the slide's and the trigger's `itemId`. */
+  itemId: string;
+};
+
+type ActionOptions<State extends Record<string, unknown>> = {
+  slot: string;
+  disabled: boolean;
+  onPress: () => void;
+  /** Default classes, before the caller's. */
+  classes?: string;
+  state?: State;
+  stateAttributes?: useRender.Parameters<
+    State,
+    HTMLButtonElement,
+    undefined
+  >["stateAttributesMapping"];
+};
+
+/**
+ * The viewer's round action buttons. Repeated taps must not invoke Safari's native
+ * double-tap zoom, so they set `touch-action: manipulation`.
+ */
+export const ACTION_CLASSES =
+  "inline-flex size-11 shrink-0 touch-manipulation items-center justify-center rounded-full text-current focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid focus-visible:outline-current disabled:opacity-30";
+
+/**
+ * A button part. The caller's handler runs first, and may call
+ * `event.preventBaseUIHandler()` to cancel `onPress`.
+ */
+export function useOmbraAction<State extends Record<string, unknown>>(
+  {
+    slot,
+    disabled,
+    onPress,
+    classes = ACTION_CLASSES,
+    state,
+    stateAttributes,
+  }: ActionOptions<State>,
+  {
+    ref,
+    className,
+    render,
+    disabled: disabledProp,
+    ...props
+  }: Omit<useRender.ComponentProps<"button", State>, "ref"> & {
+    ref?: Ref<HTMLButtonElement> | Ref<HTMLButtonElement>[] | undefined;
+  },
+) {
+  const off = disabled || disabledProp === true;
+
+  return useRender({
+    defaultTagName: "button",
+    render,
+    ref,
+    state,
+    stateAttributesMapping: stateAttributes,
+    props: {
+      "data-slot": slot,
+      "data-disabled": off ? "" : undefined,
+      ...mergeProps<"button">(
+        {
+          type: "button",
+          // A `render` element that is not a button ignores `disabled`.
+          onClick: () => {
+            if (!off) onPress();
+          },
+          onBlur: (event) => {
+            keepFocusInDialog(event.currentTarget, event.relatedTarget);
+          },
+        },
+        props,
+        { disabled: off, className: cn(classes, className) },
+      ),
+    },
+  });
+}
+
+function navigationState({ state }: OmbraRootContextValue): OmbraNavigationState {
+  return { activeId: state.activeId, index: activeIndex(state), count: state.itemIds.length };
+}
+
+/** Navigation over the root's parts, with the zoom the viewer drives. */
+function navigationOf(root: OmbraRootContextValue): NavigationParts {
+  return {
+    itemIds: root.state.itemIds,
+    slides: root.slides,
+    latestActiveId: root.latestActiveId,
+    requestActive: root.requestActive,
+    resetZoom: () => root.zoomControlsRef.current?.reset(),
+  };
+}
+
+/** Smooth scrolling, unless the person prefers reduced motion. */
+function useScrollBehavior(): ScrollBehavior {
+  return useReducedMotion() ? "auto" : "smooth";
+}
+
+/**
+ * Goes to the previous item. Disabled on the first. Supply visible text or `aria-label` in the
+ * consumer's language.
+ */
+export function OmbraPrevious(props: OmbraActionProps) {
+  const root = useOmbraRoot();
+  const behavior = useScrollBehavior();
+  const { index } = navigationState(root);
+
+  return useOmbraAction(
+    {
+      slot: "ombra-previous",
+      disabled: index <= 0,
+      onPress: () => stepFrom(navigationOf(root), -1, behavior),
+    },
+    props,
+  );
+}
+
+/**
+ * Goes to the next item. Disabled on the last. Supply visible text or `aria-label` in the
+ * consumer's language.
+ */
+export function OmbraNext(props: OmbraActionProps) {
+  const root = useOmbraRoot();
+  const behavior = useScrollBehavior();
+  const { index, count } = navigationState(root);
+
+  return useOmbraAction(
+    {
+      slot: "ombra-next",
+      disabled: index < 0 || index >= count - 1,
+      onPress: () => stepFrom(navigationOf(root), 1, behavior),
+    },
+    props,
+  );
+}
+
+const COUNTER_ATTRIBUTES: useRender.Parameters<
+  OmbraCounterState,
+  HTMLSpanElement,
+  undefined
+>["stateAttributesMapping"] = {
+  activeId: () => null,
+  index: () => null,
+  position: (position) => ({ "data-position": String(position) }),
+  count: (count) => ({ "data-count": String(count) }),
+};
+
+/** The active item's position. The caller formats it; without children it shows `1 / 12`. */
+export function OmbraCounter({ ref, render, className, children, ...props }: OmbraCounterProps) {
+  const navigation = navigationState(useOmbraRoot());
+  const state: OmbraCounterState = { ...navigation, position: navigation.index + 1 };
+
+  const content = children ? children(state) : `${state.position} / ${state.count}`;
+
+  return useRender({
+    defaultTagName: "span",
+    render,
+    ref,
+    state,
+    stateAttributesMapping: COUNTER_ATTRIBUTES,
+    props: { "data-slot": "ombra-counter", ...props, className, children: content },
+  });
+}
+
+type StripAction = { type: "strip-measured"; overflowing: boolean };
+
+const StripContext = createContext<ThumbnailStrip["watch"] | null>(null);
+
+type NearAction = { type: "strip-viewed"; near: boolean };
+
+function nearReducer(_near: boolean, action: NearAction): boolean {
+  return action.near;
+}
+
+function stripReducer(state: OmbraThumbnailsState, action: StripAction): OmbraThumbnailsState {
+  return state.overflowing === action.overflowing ? state : { overflowing: action.overflowing };
+}
+
+// The cues over the strip's ends fade in as it scrolls away from each end, on the strip's scroll
+// timeline: the start cue over the first 20px, the end cue out over the last 20px. They show
+// only while the strip overflows, motion is allowed and the browser has scroll timelines.
+// Classes only, so a strict style CSP keeps them; the fade is the `ombra-edge-fade` keyframe
+// that ships in the registry item's CSS.
+const EDGE_CUE =
+  "pointer-events-none absolute inset-y-1 z-1 hidden w-5 animate-ombra-edge-fade [animation-timeline:--ombra-strip]";
+
+const EDGE_CUE_SHOWN =
+  "motion-safe:supports-[(animation-timeline:--ombra-strip)_and_(scroll-timeline:--ombra-strip_inline)_and_(timeline-scope:--ombra-strip)_and_(animation-range:calc(100%_-_20px)_100%)]:block";
+
+const STRIP_ATTRIBUTES: useRender.Parameters<
+  OmbraThumbnailsState,
+  HTMLElement,
+  undefined
+>["stateAttributesMapping"] = {
+  overflowing: (overflowing) => ({ "data-overflowing": overflowing ? "true" : "false" }),
+};
+
+/**
+ * The thumbnail strip: a horizontal scroller around `OmbraThumbnail`s. It keeps the active
+ * thumbnail in view, snaps and centres its ends once the thumbnails overflow it, and fades an
+ * edge cue in at each end with more thumbnails beyond. It carries `data-overflowing`. Only the
+ * thumbnails within one strip width of its view, and the active one, mount their content,
+ * unless their content may be their name: a thumbnail without `aria-label`, or with
+ * `aria-labelledby`, keeps it.
+ *
+ * It renders a `nav`: name it with `aria-label` in the consumer's language. With fewer than two
+ * items there is nowhere to go, so it renders nothing.
+ */
+export function OmbraThumbnails({
+  ref,
+  render,
+  className,
+  children,
+  ...props
+}: OmbraThumbnailsProps) {
+  const { state: root } = useOmbraRoot();
+  const behavior = useScrollBehavior();
+  const [state, send] = useReducerWithBailout(stripReducer, { overflowing: false });
+  const stripRef = useRef<HTMLElement | null>(null);
+  const single = root.itemIds.length < 2;
+  const rowRef = useRef<HTMLDivElement>(null);
+  const { overflowing } = state;
+  // The strip's own work (watching, measuring and scrolling its thumbnails) waits for the
+  // render after the open's first frame, so the tap's frame only builds its boxes (MAR-599).
+  const ready = useDeferredValue(true, false);
+
+  const bind = useCallback((node: HTMLElement | null) => {
+    stripRef.current = node;
+  }, []);
+
+  // Every button keeps its box, so the strip's length and snap points never change.
+  const controller = useMemo(
+    () =>
+      createThumbnailStrip((measured) => {
+        send({ type: "strip-measured", overflowing: measured });
+      }),
+    [send],
+  );
+
+  useLayoutEffect(() => {
+    const strip = stripRef.current;
+    const row = rowRef.current;
+
+    if (single || !strip || !row || !ready) return;
+
+    return controller.bind(strip, row);
+  }, [controller, single, ready]);
+
+  useLayoutEffect(() => {
+    controller.centre(behavior);
+  }, [controller, root.activeId, root.phase, behavior, overflowing, ready]);
+
+  const strip = useRender({
+    defaultTagName: "nav",
+    render,
+    ref: [bind, ref ?? null],
+    state,
+    stateAttributesMapping: STRIP_ATTRIBUTES,
+    props: {
+      "data-slot": "ombra-thumbnails",
+      ...props,
+      className: cn(
+        "touch-pan-x overflow-x-auto overflow-y-hidden py-1 [scroll-timeline:--ombra-strip_inline] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden",
+        overflowing && "snap-x snap-mandatory",
+        className,
+      ),
+      children: (
+        <div
+          ref={rowRef}
+          data-slot="ombra-thumbnails-row"
+          className={cn(
+            "mx-auto flex w-max gap-2",
+            // Half a default thumbnail each side, so the first and last can rest centred.
+            overflowing ? "px-[max(0.25rem,calc(50%-1.375rem))]" : "px-1",
+          )}
+        >
+          <StripContext.Provider value={controller.watch}>{children}</StripContext.Provider>
+        </div>
+      ),
+    },
+  });
+
+  if (single) return null;
+
+  return (
+    <div
+      data-slot="ombra-thumbnails-frame"
+      className="relative min-w-0 [timeline-scope:--ombra-strip]"
+    >
+      {strip}
+      <span
+        data-slot="ombra-strip-edge-start"
+        aria-hidden="true"
+        className={cn(
+          EDGE_CUE,
+          overflowing && EDGE_CUE_SHOWN,
+          // The strip's scroll timeline runs from its start edge, the right one right to left.
+          "start-0 bg-[linear-gradient(to_right,var(--ombra-surface),transparent)] [animation-range:0px_20px] rtl:bg-[linear-gradient(to_left,var(--ombra-surface),transparent)]",
+        )}
+      />
+      <span
+        data-slot="ombra-strip-edge-end"
+        aria-hidden="true"
+        className={cn(
+          EDGE_CUE,
+          overflowing && EDGE_CUE_SHOWN,
+          "end-0 bg-[linear-gradient(to_left,var(--ombra-surface),transparent)] [animation-direction:reverse] [animation-range:calc(100%_-_20px)_100%] rtl:bg-[linear-gradient(to_right,var(--ombra-surface),transparent)]",
+        )}
+      />
+    </div>
+  );
+}
+
+/**
+ * Goes to its item, and carries `data-active` and `aria-current` while that item is active.
+ * Supply `aria-label` or visible text in the consumer's language.
+ */
+export function OmbraThumbnail({ itemId, ref, children, ...props }: OmbraThumbnailProps) {
+  const root = useOmbraRoot();
+  const behavior = useScrollBehavior();
+  const active = root.state.activeId === itemId;
+  const watchStrip = useContext(StripContext);
+  const [near, sendNear] = useReducerWithBailout(nearReducer, false);
+
+  const watch = useCallback(
+    (element: HTMLButtonElement | null) => {
+      if (!element || !watchStrip) return;
+
+      return watchStrip(element, (near) => {
+        sendNear({ type: "strip-viewed", near });
+      });
+    },
+    [watchStrip, sendNear],
+  );
+
+  // Outside a strip there is nothing to watch, and the content stays. So does content that
+  // may be the button's name: without an `aria-label`, or with an `aria-labelledby`.
+  const mounted =
+    watchStrip === null ||
+    near ||
+    active ||
+    !props["aria-label"]?.trim() ||
+    props["aria-labelledby"] != null;
+
+  return useOmbraAction(
+    {
+      slot: "ombra-thumbnail",
+      disabled: false,
+      onPress: () => navigateTo(navigationOf(root), itemId, behavior),
+      classes: cn(
+        "size-11 shrink-0 snap-center overflow-hidden rounded-lg border-2 p-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid focus-visible:outline-current",
+        active ? "border-current" : "border-transparent opacity-60",
+      ),
+      state: { active },
+      stateAttributes: THUMBNAIL_ATTRIBUTES,
+    },
+    {
+      "aria-current": active ? "true" : undefined,
+      ...props,
+      ref: [watch, ref ?? null],
+      children: mounted ? children : null,
+    },
+  );
+}
+
+const THUMBNAIL_ATTRIBUTES: useRender.Parameters<
+  OmbraThumbnailState,
+  HTMLButtonElement,
+  undefined
+>["stateAttributesMapping"] = {
+  active: (active) => ({ "data-active": active ? "true" : "false" }),
+};
+
+// From Ombra 0.1.0, item @ombra/ombra. Upgrade guide: https://www.useombra.dev/docs/upgrading

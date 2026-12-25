@@ -2,6 +2,7 @@ import { ArrowUpRight, ChevronDown, MapPin, ArrowUp } from "lucide-react";
 import { PixelPortrait } from "@/components/pixel-portrait";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { ExternalLink, Favicon } from "@/components/external-link";
+import { ProjectBento } from "@/components/project-bento";
 import { WorkClips } from "@/components/work-clips";
 import { PixelPlayground } from "@/components/pixel-playground";
 import { RotatingTagline } from "@/components/rotating-tagline";
@@ -181,13 +182,27 @@ export default function Home() {
 
           <WorkClips />
 
+          {/* Wider than the text column where there is room, so all six fit on one screen. */}
+          <section
+            className="current-projects mt-14 max-[600px]:mt-[42px] min-[1008px]:-mx-[158px]"
+            aria-labelledby="current-projects-title"
+          >
+            <div className="section-header mb-5 flex min-h-6 items-center justify-between max-[600px]:mb-[15px]">
+              <h2 id="current-projects-title" className="text-[12px] font-[550] tracking-[-0.25px]">
+                What I’m building now
+              </h2>
+              <span className="text-[11px] text-muted-foreground">Six on the go</span>
+            </div>
+            <ProjectBento />
+          </section>
+
           <section
             className="projects-section mt-14 max-[600px]:mt-[42px]"
             aria-labelledby="projects-title"
           >
-            <div className="section-header mb-[17px] flex min-h-6 items-center justify-between">
+            <div className="section-header mb-1.5 flex min-h-6 items-center justify-between">
               <h2 id="projects-title" className="text-[12px] font-[550] tracking-[-0.25px]">
-                Side projects
+                More side projects
               </h2>
               <span className="text-[11px] text-muted-foreground">Curiosity, shipped</span>
             </div>

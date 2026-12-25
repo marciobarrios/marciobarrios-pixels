@@ -2,6 +2,8 @@
 @import "tw-animate-css";
 
 @custom-variant dark (&:is(.dark *));
+/* Screens with room to spare around the lightbox: not phones, in either orientation. */
+@custom-variant roomy (@media (min-width: 601px) and (min-height: 601px));
 
 :root {
   color-scheme: light;
@@ -22,6 +24,7 @@
   --destructive: #b23737;
   --radius: 0.5rem;
   --noise: url("data:image/svg+xml,%3Csvg viewBox='0 0 160 160' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Cpath fill='%23000' filter='url(%23n)' opacity='.65' d='M0 0h160v160H0z'/%3E%3C/svg%3E");
+  --ombra-pull-amount: max(var(--ombra-pull-live), -1 * var(--ombra-pull-live));
 }
 
 .dark {
@@ -69,6 +72,15 @@
   --animate-appear: appear 320ms cubic-bezier(0.19, 1, 0.22, 1) backwards;
   --animate-tagline-in: tagline-in 320ms cubic-bezier(0.22, 1, 0.36, 1) both;
   --animate-tagline-out: tagline-out 180ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  --animate-ombra-edge-fade: ombra-edge-fade linear both;
+  @keyframes ombra-edge-fade {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
 }
 
 @layer base {
@@ -136,9 +148,102 @@
     transition-delay: 0ms !important;
     transition-duration: 0.01ms !important;
   }
+  [data-slot="ombra-sheet"] {
+    transform: none;
+    border-radius: 0;
+  }
+  [data-slot="ombra-chrome"] {
+    transition: none;
+  }
 }
 
 /* Safari ignores controlsList, so hide its fullscreen button directly. */
 .expanded-video::-webkit-media-controls-fullscreen-button {
   display: none;
+}
+@property --ombra-pull-live {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+[data-slot="ombra-sheet"] {
+  transform: translate3d(0, calc(var(--ombra-pull-live) * 22dvh), 0)
+    scale(calc(1 - var(--ombra-pull-amount) * 0.07));
+  transform-origin: center center;
+  border-radius: calc(var(--ombra-pull-amount) * 24px);
+}
+[data-slot="ombra-backdrop"] {
+  opacity: calc(1 - var(--ombra-pull-amount) * 0.7);
+}
+[data-slot="ombra-chrome"] {
+  transition: opacity 200ms;
+}
+[data-chrome="hidden"] [data-slot="ombra-chrome"] {
+  opacity: 0;
+}
+[data-chrome="hidden"] [data-slot="ombra-chrome"],
+[data-chrome="hidden"] [data-slot="ombra-chrome"] * {
+  pointer-events: none;
+}
+[data-chrome="hidden"] [data-slot="ombra-chrome"]:focus-within {
+  opacity: 1;
+  pointer-events: auto;
+}
+[data-chrome="hidden"] [data-slot="ombra-chrome"]:focus-within * {
+  pointer-events: auto;
+}
+::view-transition {
+  pointer-events: var(--ombra-vt-pointer-events, auto);
+}
+:root[data-ombra-morph] *,
+:root[data-ombra-morph] ::before,
+:root[data-ombra-morph] ::after {
+  view-transition-name: none !important;
+}
+::view-transition-group(ombra-shared),
+::view-transition-old(ombra-shared),
+::view-transition-new(ombra-shared) {
+  animation-duration: var(--ombra-vt-duration, 480ms);
+  animation-timing-function: var(--ombra-vt-easing, cubic-bezier(0.22, 1, 0.36, 1));
+}
+::view-transition-old(ombra-shared),
+::view-transition-new(ombra-shared) {
+  height: 100%;
+  overflow: hidden;
+  object-fit: cover;
+  border-radius: 6px;
+}
+
+@media (forced-colors: active) {
+  [data-slot="ombra-close"],
+  [data-slot="ombra-previous"],
+  [data-slot="ombra-next"],
+  [data-slot="ombra-zoom-in"],
+  [data-slot="ombra-zoom-out"] {
+    border: 1px solid ButtonText;
+  }
+  [data-slot="ombra-close"]:focus-visible,
+  [data-slot="ombra-previous"]:focus-visible,
+  [data-slot="ombra-next"]:focus-visible,
+  [data-slot="ombra-zoom-in"]:focus-visible,
+  [data-slot="ombra-zoom-out"]:focus-visible,
+  [data-slot="ombra-thumbnail"]:focus-visible,
+  [data-slot="ombra-track"]:focus-visible,
+  [data-slot="ombra-trigger"]:focus-visible {
+    outline: 2px solid Highlight;
+  }
+  [data-slot="ombra-previous"]:disabled,
+  [data-slot="ombra-next"]:disabled,
+  [data-slot="ombra-zoom-in"]:disabled,
+  [data-slot="ombra-zoom-out"]:disabled {
+    opacity: 1;
+    color: GrayText;
+  }
+  [data-slot="ombra-thumbnail"] {
+    opacity: 1;
+    border-color: ButtonText;
+  }
+  [data-slot="ombra-thumbnail"][data-active="true"] {
+    border-color: Highlight;
+  }
 }

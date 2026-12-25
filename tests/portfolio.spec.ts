@@ -1,12 +1,14 @@
 import { test, expect } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
+import { featured } from "../src/lib/content";
 
 test("content, media, and metadata load without runtime errors", async ({ page, request }) => {
   const errors: string[] = [];
   page.on("pageerror", (error) => errors.push(error.message));
   await page.goto("/");
   await expect(page).toHaveTitle("Marcio Barrios ⋅ Design Engineer");
-  await expect(page.locator(".project-row")).toHaveCount(10);
+  await expect(page.locator(".project-row")).toHaveCount(9);
+  await expect(page.locator(".featured-project")).toHaveCount(6);
   await expect(page.locator(".current-work")).not.toHaveAttribute("open");
   // Scroll through every image so lazy-loaded ones below the fold start loading.
   for (const img of await page.locator("img").all()) {
@@ -30,6 +32,11 @@ test("content, media, and metadata load without runtime errors", async ({ page, 
     .locator(".clip-trigger video")
     .evaluateAll((videos) => videos.map((v) => v.getAttribute("src")!))) {
     const response = await request.get(source);
+    expect(response.status()).toBe(200);
+    expect(response.headers()["content-type"]).toContain("video/mp4");
+  }
+  for (const { id } of featured) {
+    const response = await request.head(`/media/project-${id}.mp4`);
     expect(response.status()).toBe(200);
     expect(response.headers()["content-type"]).toContain("video/mp4");
   }
@@ -268,6 +275,69 @@ test("showcase opens a lightbox with sound and controls", async ({ page }) => {
   await page.keyboard.press("Escape");
   await expect(dialog).not.toBeVisible();
   await expect(trigger).toBeFocused();
+});
+
+test("projects in progress show all at once, in the order the lightbox steps", async ({
+  page,
+  isMobile,
+}) => {
+  await page.goto("/");
+  const section = page.locator(".current-projects");
+  await expect(section.getByRole("heading", { level: 3 })).toHaveText(
+    featured.map(({ name }) => new RegExp(`^${name}`)),
+  );
+  const width = await section.evaluate((element) => element.getBoundingClientRect().width);
+  const column = await page
+    .locator(".projects-section")
+    .evaluate((element) => element.getBoundingClientRect().width);
+  if (isMobile) {
+    expect(width).toBe(column);
+    return;
+  }
+  // Wider than the text column, and no taller than a laptop screen.
+  expect(width).toBeGreaterThan(column);
+  await page.setViewportSize({ width: 1440, height: 800 });
+  await page
+    .locator(".project-bento")
+    .evaluate((element) => element.scrollIntoView({ block: "center", behavior: "instant" }));
+  for (const tile of await page.locator(".featured-project").all()) {
+    await expect(tile).toBeInViewport({ ratio: 1 });
+  }
+});
+
+test("project lightbox plays, steps by keyboard, and closes onto the right tile", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: /^Play video: Arreu/ }).click();
+  const dialog = page.getByRole("dialog");
+  await expect(dialog).toBeVisible();
+  const video = dialog.locator("[data-slot=ombra-slide]:not([inert]) video:not([inert])");
+  await expect
+    .poll(() => video.evaluate((element) => (element as HTMLVideoElement).currentTime))
+    .toBeGreaterThan(0);
+  for (const name of ["Xarrup", "Cara B", "Padelaso"]) {
+    await page.keyboard.press("ArrowRight");
+    await expect(dialog.getByRole("heading", { name: new RegExp(`^${name}`) })).toBeAttached();
+    // Stepping must not hand focus back to the page behind, which would end keyboard use.
+    await expect
+      .poll(() => dialog.evaluate((element) => element.contains(document.activeElement)))
+      .toBe(true);
+  }
+  await page.keyboard.press("Escape");
+  await expect(dialog).not.toBeVisible();
+  const tile = page.getByRole("button", { name: /^Play video: Padelaso/ });
+  await expect(tile).toBeFocused();
+  await expect(tile).toBeInViewport({ ratio: 0.9 });
+});
+
+test("project films wait for a press with reduced motion", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  await page.getByRole("button", { name: /^Play video: Punxada/ }).click();
+  const video = page.getByRole("dialog").locator("video:not([inert])");
+  await expect(video).toHaveAttribute("data-shown", "true");
+  expect(await video.evaluate((element) => (element as HTMLVideoElement).paused)).toBe(true);
 });
 
 test("keyboard controls expand work and move pixels without shifting the page", async ({
