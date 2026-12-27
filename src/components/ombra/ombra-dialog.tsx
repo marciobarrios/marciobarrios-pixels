@@ -184,19 +184,18 @@ function ViewerPortal({ children, warmUp = false, ...props }: OmbraPortalProps) 
   return (
     <ViewerContext.Provider value={viewer}>
       <ShellPortal {...props}>{children}</ShellPortal>
-      {closed &&
-        (warming.stage === "portal" || warming.stage === "rendering") && (
-          // Only the parts: the caller's ref and props belong to the real portal.
-          <ShellPortal keepMounted container={warming.container}>
-            <OnMount run={startRendering} />
-            {warming.stage === "rendering" && (
-              <Suspense fallback={<OnMount run={finish} />}>
-                {children}
-                <HoldCommit hold={warming.hold} />
-              </Suspense>
-            )}
-          </ShellPortal>
-        )}
+      {closed && (warming.stage === "portal" || warming.stage === "rendering") && (
+        // Only the parts: the caller's ref and props belong to the real portal.
+        <ShellPortal keepMounted container={warming.container}>
+          <OnMount run={startRendering} />
+          {warming.stage === "rendering" && (
+            <Suspense fallback={<OnMount run={finish} />}>
+              {children}
+              <HoldCommit hold={warming.hold} />
+            </Suspense>
+          )}
+        </ShellPortal>
+      )}
     </ViewerContext.Provider>
   );
 }
