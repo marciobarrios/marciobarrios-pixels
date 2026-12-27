@@ -4,7 +4,7 @@ I'm a design engineer based in Barcelona. This is my portfolio: a single page wi
 
 ## Run locally
 
-You'll need Node **24** and pnpm **12.28.0**. If you use fnm, run `fnm use` to pick up the version in `.node-version`.
+You'll need Node **24** and pnpm **12.28.0**. Linting, formatting, and type checking also need Bun **1.5.0**. If you use fnm, run `fnm use` to pick up the version in `.node-version`.
 
 ```sh
 pnpm install
@@ -19,7 +19,7 @@ Open [localhost:3000](http://localhost:3000). No environment variables or databa
 - Tailwind CSS 4 for styling
 - shadcn/ui components built on Base UI
 - Geist Mono, served locally through `next/font`
-- Oxlint and Oxfmt for linting and formatting
+- Bun for linting, formatting, and type checking. It reads `.oxlintrc.json` and `.oxfmtrc.json`
 - Playwright and axe for browser and accessibility checks
 
 ## Edit the page
